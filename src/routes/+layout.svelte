@@ -1,23 +1,191 @@
 <script lang="ts">
-  import { t } from 'svelte-intl-precompile';
+  import { afterNavigate, goto } from '$app/navigation';
+  import { page } from '$app/state';
+  import { onMount } from 'svelte';
+  import type { LayoutProps } from './$types';
+  import {
+    initPreferences,
+    parseLocale,
+    parseTheme,
+    prefs,
+    savePreference,
+  } from '#lib/preferences.svelte.ts';
+  import * as m from '#lib/paraglide/messages.js';
+  import Dialog from '#lib/ui/Dialog.svelte';
+  import Icon from '#lib/ui/Icon.svelte';
+  import '../app.css';
 
-  import '../app.scss';
-  import { page } from '$app/stores';
+  let { children }: LayoutProps = $props();
+  const options = $derived({ locale: prefs.ui });
+  const sections = $derived([
+    { path: '/', name: m.nav_news({}, options) },
+    { path: '/feeds', name: m.nav_feeds({}, options) },
+    { path: '/jobs', name: m.nav_jobs({}, options) },
+  ]);
+  const current = $derived(
+    sections.find(
+      ({ path }) => path === page.url.pathname || page.url.pathname.startsWith(`${path}/`),
+    ),
+  );
+  const title = $derived(`${current?.name ?? '404'} · rito.news`);
+  const description = $derived(m.about_intro({}, options));
+  const themes = $derived([
+    { value: 'system', icon: 'system', name: m.theme_system({}, options) },
+    { value: 'light', icon: 'sun', name: m.theme_light({}, options) },
+    { value: 'dark', icon: 'moon', name: m.theme_dark({}, options) },
+  ] as const);
+  const tools = $derived({
+    ui: m.interface_language({}, options),
+    theme: m.appearance({}, options),
+    about: m.about({}, options),
+  });
+  let panel = $state<keyof typeof tools>('ui');
+  let open = $state(false);
 
-  $: key = $page.route.id === '/jobs' ? 'jobs' : 'news';
-  $: title = `rito.news - ${$t(key)}`;
-  $: description = $t('about-text');
+  function show(key: keyof typeof tools) {
+    panel = key;
+    open = true;
+  }
+
+  onMount(() => initPreferences(new URL(location.href)));
+  afterNavigate(({ to }) => {
+    if (!prefs.ready || !to) return;
+    if (to.url.pathname === '/' || to.url.pathname === '/jobs') {
+      const requested = parseLocale(to.url.searchParams.get('locale'));
+      if (requested) prefs.locale = requested;
+    }
+    open = false;
+  });
+
+  $effect(() => {
+    if (!prefs.ready) return;
+    document.documentElement.lang = prefs.ui;
+    document.documentElement.dataset.theme = prefs.theme;
+  });
+
+  // Persist keys separately so changing the view cannot undo a choice in another tab.
+  $effect(() => savePreference('locale', prefs.locale));
+  $effect(() => savePreference('uiLocale', prefs.ui));
+  $effect(() => savePreference('theme', prefs.theme));
+  $effect(() => savePreference('viewMode', prefs.view));
+  $effect(() => savePreference('sources', prefs.sources.join(',')));
+
+  function changeUI(ui: 'en' | 'ru') {
+    prefs.ui = ui;
+    open = false;
+    const url = new URL(location.href);
+    if (url.searchParams.has('ui')) {
+      url.searchParams.set('ui', ui);
+      void goto(url, { shallow: true, replace: true, state: page.state, reset: false });
+    }
+  }
 </script>
 
+<svelte:window
+  onstorage={(event) => {
+    if (event.key === 'theme') prefs.theme = parseTheme(event.newValue);
+  }}
+/>
 <svelte:head>
-  <title>{title}</title>
-  <meta property="og:title" content={title} />
-  <meta name="twitter:title" content={title} />
-  <meta property="og:url" content={$page.url.toString()} />
-
-  <meta name="description" content={description} />
-  <meta property="og:description" content={description} />
-  <meta name="twitter:description" content={description} />
+  {#if !page.url.pathname.startsWith('/feeds/')}
+    <title>{title}</title>
+    <meta property="og:title" content={title} />
+    <meta name="description" content={description} />
+    <meta property="og:description" content={description} />
+  {/if}
+  <meta property="og:url" content={`https://rito.news${page.url.pathname}`} />
+  <link rel="canonical" href={`https://rito.news${page.url.pathname}`} />
+  <meta name="theme-color" content={prefs.theme === 'dark' ? '#1d2027' : '#ffffff'} />
 </svelte:head>
 
-<slot />
+<a class="skip" href="#main">{m.skip({}, options)}</a>
+
+<header id="header">
+  <div class="wrap bar">
+    <a class="brand" href="/">rito.news</a>
+    <nav>
+      {#each sections as section (section.path)}
+        <a href={section.path} aria-current={section === current ? 'page' : undefined}>
+          {section.name}
+        </a>
+      {/each}
+    </nav>
+    <div class="tools">
+      <button class="tool ui" aria-label={tools.ui} title={tools.ui} onclick={() => show('ui')}>
+        <Icon name="globe" size={18} />{prefs.ui.toUpperCase()}<Icon name="down" size={14} />
+      </button>
+      <span class="divider"></span>
+      <button
+        class="tool appearance"
+        aria-label={tools.theme}
+        title={tools.theme}
+        onclick={() => show('theme')}
+      >
+        <Icon name="sun" /><Icon name="moon" />
+      </button>
+      <button
+        class="tool"
+        aria-label={tools.about}
+        title={tools.about}
+        onclick={() => show('about')}
+      >
+        <Icon name="info" />
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="main" tabindex="-1">{@render children()}</main>
+
+<footer class="wrap" id="footer">
+  <span>rito.news</span>
+  <button class="link" onclick={() => show('about')}>{tools.about}</button>
+</footer>
+
+<Dialog title={tools[panel]} bind:open small={panel !== 'about'}>
+  {#if panel === 'about'}
+    <p>{description}</p>
+    <p>{m.about_legal({}, options)}</p>
+    <a
+      class="link"
+      href="https://github.com/Antosik/rito-news-app"
+      rel="noopener noreferrer"
+      target="_blank"
+    >
+      GitHub <Icon name="external" size={16} />
+    </a>
+  {:else}
+    <div class="pick-list">
+      {#if panel === 'ui'}
+        {#each ['ru', 'en'] as const as code (code)}
+          <label class="choice">
+            <span lang={code}>{code === 'ru' ? 'Русский' : 'English'}</span>
+            <input
+              type="radio"
+              name="ui"
+              value={code}
+              checked={prefs.ui === code}
+              onchange={() => changeUI(code)}
+            />
+          </label>
+        {/each}
+      {:else}
+        {#each themes as theme (theme.value)}
+          <label class="choice">
+            <Icon name={theme.icon} /><span>{theme.name}</span>
+            <input
+              type="radio"
+              name="theme"
+              value={theme.value}
+              checked={prefs.theme === theme.value}
+              onchange={() => {
+                prefs.theme = theme.value;
+                open = false;
+              }}
+            />
+          </label>
+        {/each}
+      {/if}
+    </div>
+  {/if}
+</Dialog>

@@ -10,5 +10,9 @@ node_modules
 # framework-related
 /.svelte-kit
 /package
+/src/lib/paraglide
+/project.inlang/cache
+/playwright-report
+/test-results
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
