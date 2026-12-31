@@ -215,7 +215,7 @@ summary:hover {
 }
 .field {
   width: 100%;
-  padding: 0 12px;
+  padding: 6px 12px;
   gap: 10px;
   color: var(--text);
   font-size: 0.875rem;
@@ -223,9 +223,7 @@ summary:hover {
   text-align: left;
 }
 .field span {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 .field .i-down {
   margin-left: auto;
@@ -260,6 +258,7 @@ summary:hover {
 
 /* Navigation */
 #header {
+  container-type: inline-size;
   background: var(--surface);
   border-bottom: 1px solid var(--line);
 }
@@ -499,6 +498,9 @@ main.wrap {
   justify-content: space-between;
   gap: 10px;
 }
+.filter-head {
+  flex-wrap: wrap;
+}
 .filter-head .link {
   font-size: 0.8125rem;
   color: var(--muted);
@@ -615,6 +617,7 @@ main.wrap {
 }
 .day h2 {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   gap: 12px;
   margin: 0 0 12px;
@@ -708,7 +711,7 @@ main.wrap {
   font-size: inherit;
   position: relative;
   z-index: 1;
-  min-height: 18px;
+  min-height: 24px;
   color: var(--accent);
 }
 .destination {
@@ -971,7 +974,7 @@ main.wrap {
 .builder .help {
   margin-top: 9px;
 }
-.control + .control {
+.control ~ .control {
   margin-top: 18px;
 }
 .builder h2,
@@ -1100,7 +1103,7 @@ dialog {
 dialog.small {
   width: min(378px, calc(100% - 32px));
 }
-dialog[open] {
+dialog[open]:has(.dialog-actions) {
   display: flex;
   flex-direction: column;
 }
@@ -1125,8 +1128,10 @@ dialog::backdrop {
   font-size: 1.2rem;
   line-height: 1.3;
   letter-spacing: -0.026em;
+  overflow-wrap: anywhere;
 }
 .dialog-top form {
+  align-self: flex-start;
   margin-right: -8px;
 }
 .dialog-body {
@@ -1149,6 +1154,21 @@ dialog::backdrop {
 .dialog-body .search:focus-within {
   outline-offset: -2px;
   outline-width: 2px;
+}
+.dialog-body:has(> .search) {
+  scroll-padding-block-start: 3.5rem;
+}
+
+@media (height <= 480px) {
+  dialog[open]:has(.dialog-body > .search) {
+    display: block;
+  }
+  .dialog-body:has(> .search) {
+    overflow: visible;
+  }
+  .dialog-body .search {
+    position: static;
+  }
 }
 .dialog-actions {
   border-top: 1px solid var(--line);
@@ -1252,6 +1272,10 @@ dialog::backdrop {
   .collections {
     gap: 16px;
   }
+  .collection > a {
+    padding-inline: 16px;
+    gap: 10px;
+  }
   .banner {
     padding: 16px;
   }
@@ -1349,21 +1373,12 @@ dialog::backdrop {
   }
 }
 
-@media (width <=760px) {
-  :root {
-    --r: 12px;
-  }
-  .wrap {
-    width: calc(100% - 36px);
-  }
+@container (inline-size <= 47.5rem) {
   .bar {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    grid-template-rows: 58px 43px;
+    flex-wrap: wrap;
   }
   .tools {
-    grid-row: 1;
-    grid-column: 2;
+    min-height: 58px;
     gap: 0;
   }
   .tool.ui {
@@ -1375,17 +1390,42 @@ dialog::backdrop {
     margin: 0 4px;
   }
   nav {
-    grid-row: 2;
-    grid-column: 1/-1;
+    order: 1;
+    flex-basis: 100%;
+    flex-wrap: wrap;
     margin: 0;
     gap: 0;
     justify-content: space-between;
   }
   nav a {
     justify-content: center;
+    flex-shrink: 0;
+    height: auto;
+    min-height: 43px;
     min-width: 28%;
     padding-inline: 6px;
     font-size: 0.9rem;
+  }
+}
+
+@media (width > 760px) and (width <= 900px) {
+  .heading {
+    flex-wrap: wrap;
+  }
+  .searchline {
+    display: flex;
+    align-items: center;
+    gap: inherit;
+    flex: 1 1 17rem;
+  }
+}
+
+@media (width <=760px) {
+  :root {
+    --r: 12px;
+  }
+  .wrap {
+    width: calc(100% - 36px);
   }
   main.wrap {
     padding-block: 22px 40px;
@@ -1399,6 +1439,7 @@ dialog::backdrop {
   .headline,
   .searchline {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 10px;
   }
@@ -1413,6 +1454,7 @@ dialog::backdrop {
     margin-top: 3px;
   }
   .heading .search {
+    min-inline-size: min(100%, 9rem);
     min-height: 42px;
   }
   .heading .switch {
@@ -1497,7 +1539,8 @@ dialog::backdrop {
     top: 15px;
   }
   .row .meta {
-    padding-right: 44px;
+    padding-right: 2.75rem;
+    overflow-wrap: anywhere;
     font-size: 0.75rem;
     gap: 4px 7px;
     min-height: 18px;
@@ -1623,7 +1666,7 @@ dialog::backdrop {
   .tools .ui .i-down {
     display: none;
   }
-  .dialog-body .control + .control {
+  .dialog-body .control ~ .control {
     margin-top: 16px;
   }
   dialog,
@@ -1722,6 +1765,8 @@ dialog::backdrop {
 
 @media (pointer: coarse) {
   .choice,
+  .warning .link,
+  .meta .link,
   .tabs :is(button, a),
   .inline-language .link,
   .tool,
@@ -1744,6 +1789,9 @@ dialog::backdrop {
   .search input,
   .field {
     font-size: 1rem;
+  }
+  .search kbd {
+    display: none;
   }
 }
 

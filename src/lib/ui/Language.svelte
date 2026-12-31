@@ -86,6 +86,9 @@
     --placeholder-color: var(--muted);
     --item-hover-bg: var(--hover);
     --item-color: var(--ink);
+    --item-height: auto;
+    --item-line-height: 1.4;
+    --item-padding: 10px 16px;
     --list-background: var(--surface);
     --list-shadow: none;
     --list-max-height: min(440px, 54dvh);
@@ -106,8 +109,11 @@
     display: flex;
     align-items: center;
     gap: 12px;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
   .language-option small {
+    flex-shrink: 0;
     margin-left: auto;
   }
   .language-option :global(.icon) {

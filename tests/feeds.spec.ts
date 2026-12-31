@@ -252,6 +252,35 @@ test('requires a shared language and updates links when several servers change',
   );
 });
 
+test('keeps server options reachable above the language prompt on a short screen', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 568, height: 320 });
+  await page.goto('/feeds/lol/status?locale=fr-fr&ui=ru');
+  await page.getByRole('button', { name: 'Выберите сервер' }).click();
+  const dialog = page.getByRole('dialog');
+  const search = dialog.getByRole('searchbox');
+  await search.fill('unknown');
+  await expect(dialog.getByText('Ничего не найдено', { exact: true })).toBeVisible();
+  await search.fill('jp');
+  await dialog.getByRole('checkbox').check();
+  await expect(dialog.getByRole('combobox')).toBeVisible();
+  await search.fill('pbe');
+  await dialog.getByRole('checkbox').check({ timeout: 3000 });
+  await dialog.getByRole('combobox').selectOption('ja-jp');
+  await dialog.getByRole('button', { name: 'Применить' }).click();
+  await expect(addresses(page)).toHaveCount(2);
+});
+
+test('shows every selected server in the narrow subscription sidebar', async ({ page }) => {
+  await page.setViewportSize({ width: 761, height: 800 });
+  await page.goto('/feeds/lor/status?locale=en-us&region=americas&region=apac&region=europe');
+  const servers = page.getByRole('button', { name: 'AMERICAS, APAC, EUROPE' });
+  await expect(servers).toBeVisible();
+  const label = servers.locator('span');
+  expect(await label.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+});
+
 test('restores a feed URL without changing the saved reading language', async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem('uiLocale', 'en');

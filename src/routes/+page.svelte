@@ -596,6 +596,7 @@
   @media (width <= 900px) {
     .reader-tools {
       float: none;
+      flex-wrap: wrap;
       margin: 0;
       justify-content: space-between;
       align-items: baseline;

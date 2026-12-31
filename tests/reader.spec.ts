@@ -75,6 +75,21 @@ test('preserves old IDs, merges confirmed duplicates, and retries only the broke
   );
 });
 
+test('keeps source links reachable under a long story title on a small screen', async ({
+  page,
+}) => {
+  await seed(page, 'lol,lol_esports');
+  await page.setViewportSize({ width: 320, height: 320 });
+  const title = 'Championship'.repeat(14);
+  await page.route(data, (route) => route.fulfill({ json: [{ ...article, title }] }));
+  await page.goto('/');
+  await page.getByRole('button', { name: '2 sources' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByRole('button', { name: 'Close' })).toBeInViewport();
+  expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await dialog.getByRole('link').last().click({ trial: true });
+});
+
 test('does not request a missing translation until English is accepted', async ({ page }) => {
   await seed(page, 'lor', 'fr-fr');
   const paths: string[] = [];
@@ -143,6 +158,34 @@ test('keeps content, interface and theme preferences independent across reloads'
   await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   expect(paths).toEqual(['/lol/ru-ru/news.json', '/lol/it-it/news.json', '/lol/it-it/news.json']);
+});
+
+test('keeps navigation and news controls usable with double-size Russian text', async ({
+  page,
+}) => {
+  await seed(page, 'lol');
+  await page.route(data, (route) => route.fulfill({ json: [article] }));
+  await page.goto('/?ui=ru');
+  await expect(page.getByRole('article')).toBeVisible();
+  await page.evaluate(async () => {
+    document.documentElement.style.fontSize = '200%';
+    await document.fonts.ready;
+  });
+  for (const width of [320, 761, 901]) {
+    await page.setViewportSize({ width, height: 800 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    const search = page.getByRole('searchbox');
+    expect((await search.boundingBox())!.width).toBeGreaterThan(80);
+    await page.getByRole('button', { name: 'Обновить' }).click({ trial: true });
+    await page
+      .getByRole('banner')
+      .getByRole('button', { name: 'О проекте' })
+      .click({ trial: true });
+    await page
+      .getByRole('navigation')
+      .getByRole('link', { name: 'Подписки' })
+      .click({ trial: true });
+  }
 });
 
 test('paginates without refetching and only loads covers for cards', async ({ page }) => {
