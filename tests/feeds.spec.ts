@@ -120,6 +120,10 @@ test('links to prerendered feed pages and filters the directory', async ({
 test('switches all four formats and advertises the three subscription formats', async ({
   page,
 }) => {
+  const previews: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().startsWith(dataOrigin)) previews.push(request.url());
+  });
   await page.goto('/feeds/lol/news');
   await expect(page).toHaveTitle('League of Legends · News · rito.news');
   await expect(page.locator('main h1')).toHaveText('News · League of Legends');
@@ -127,6 +131,7 @@ test('switches all four formats and advertises the three subscription formats', 
   const help = page.getByText('How do I subscribe?', { exact: true });
   const stem = '/lol/en-us/news';
   await expect(addresses(page)).toHaveText(`${dataOrigin}${stem}.rss`);
+  await expect(page.getByRole('heading', { name: articles[0].title, exact: true })).toBeVisible();
 
   for (const [label, extension] of [
     ['Atom', 'atom'],
@@ -147,6 +152,7 @@ test('switches all four formats and advertises the three subscription formats', 
     if (extension === 'json') await expectAlternates(page, stem);
     await expect(help).toBeVisible({ visible: extension !== 'json' });
   }
+  expect(previews).toEqual([`${dataOrigin}${stem}.json`]);
 });
 
 test('offers English when the selected server does not support the requested language', async ({
@@ -194,6 +200,14 @@ test('requires a shared language and updates links when several servers change',
   await region('pbe').check();
   await expect(apply).toBeDisabled();
   await expect(language.locator('option:not([disabled])')).toHaveCount(2);
+  await language.selectOption('ja-jp');
+  await region('pbe').uncheck();
+  await expect(language).toHaveValue('ja-jp');
+  await region('pbe').check();
+  await expect(apply).toBeEnabled();
+  await region('na').check();
+  await expect(apply).toBeDisabled();
+  await region('na').uncheck();
   await language.selectOption('ja-jp');
   await apply.click();
   await expect(dialog).toBeHidden();

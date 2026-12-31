@@ -21,6 +21,9 @@
     { state: 'loading' } | { state: 'error' } | { state: 'ready'; rows: (Article | Job)[] };
 
   const options = $derived({ locale: prefs.ui });
+  // Changing the subscription format shouldn't refetch the same JSON preview.
+  const previewUrl = $derived(url);
+
   let result = $state<Result>({ state: 'loading' });
   let retryCount = $state(0);
 
@@ -28,7 +31,9 @@
     void retryCount;
     const controller = new AbortController();
     result = { state: 'loading' };
-    const request = jobs ? fetchJobs(url, controller.signal) : fetchFeed(url, controller.signal);
+    const request = jobs
+      ? fetchJobs(previewUrl, controller.signal)
+      : fetchFeed(previewUrl, controller.signal);
     void request.then(
       (rows) => {
         if (!controller.signal.aborted) result = { state: 'ready', rows: rows.slice(0, 3) };

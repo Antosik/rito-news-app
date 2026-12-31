@@ -35,8 +35,11 @@
   );
   const visible = $derived(regions.filter(({ name, code }) => matches(`${name} ${code}`, query)));
   const shared = $derived(getLocales(id, draft));
-  const conflict = $derived(draft.length > 0 && !shared.includes(locale));
-  const canApply = $derived(!conflict || shared.includes(draftLocale));
+  // Keep the user's choice visible even if the original language becomes available again.
+  const showLanguagePicker = $derived(
+    draft.length > 0 && (!!draftLocale || !shared.includes(locale)),
+  );
+  const canApply = $derived(!showLanguagePicker || shared.includes(draftLocale));
 
   function choose() {
     draft = [...selected];
@@ -47,14 +50,14 @@
 
   function toggle(code: string, checked: boolean) {
     draft = checked ? [...draft, code] : draft.filter((region) => region !== code);
-    draftLocale = '';
+    if (!draft.length || !shared.includes(draftLocale)) draftLocale = '';
   }
 
   function apply() {
     if (!canApply) return;
     onchange(
       regions.filter(({ code }) => draft.includes(code)).map(({ code }) => code),
-      conflict ? draftLocale : locale,
+      draftLocale || locale,
     );
     open = false;
   }
@@ -99,7 +102,7 @@
   </div>
   {#snippet actions()}
     <div class="region-actions">
-      {#if conflict}
+      {#if showLanguagePicker}
         <label id="common-language">
           {m.feeds_common_language({}, options)}
           <select name="common-locale" bind:value={draftLocale}>
