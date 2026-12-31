@@ -24,6 +24,12 @@
     "lan": -6.252831
   },
   {
+    "id": 274922,
+    "name": "Guangzhou, China",
+    "lat": 23.1291,
+    "lan": 113.2644
+  },
+  {
     "id": 1424,
     "name": "Istanbul, Turkey",
     "lat": 41.011218,
@@ -36,6 +42,12 @@
     "lan": 106.828233
   },
   {
+    "id": 22781,
+    "name": "London, UK",
+    "lat": 51.5072,
+    "lan": -0.1276
+  },
+  {
     "id": 884,
     "name": "Los Angeles, USA",
     "lat": 34.055863,
@@ -44,7 +56,7 @@
   {
     "id": 17614,
     "name": "Manila, Philippines",
-    "lat": 14.58920,
+    "lat": 14.5892,
     "lan": 120.98278
   },
   {
@@ -122,8 +134,8 @@
   {
     "id": 1427,
     "name": "Sydney, Australia",
-    "lat": -32.2309962,
-    "lan": 136.17795
+    "lat": -33.8688,
+    "lan": 151.2093
   },
   {
     "id": 1429,
