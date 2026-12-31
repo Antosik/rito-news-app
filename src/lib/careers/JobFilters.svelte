@@ -84,7 +84,10 @@
     --font-size: 0.875rem;
     --input-color: var(--ink);
     --item-color: var(--ink);
+    --item-height: auto;
     --item-hover-bg: var(--hover);
+    --item-line-height: 1.4;
+    --item-padding: 11px 16px;
     --list-background: var(--surface);
     --list-border: 1px solid var(--line);
     --list-empty-color: var(--muted);
@@ -93,7 +96,34 @@
     --multi-item-color: var(--ink);
     --multi-item-clear-icon-color: var(--ink);
     --multi-item-outline: 1px solid var(--line);
+    --multi-item-padding: 3px 5px;
+
+    /* Leave room for the empty search input and its 10px flex gap. */
+    --multi-max-width: calc(100% - 20px);
+    --multi-select-padding: 0 0 0 10px;
     --placeholder-color: var(--muted);
+  }
+
+  .job-select :global(.multi-item ~ input:placeholder-shown) {
+    flex-basis: 10px;
+    margin-block: 0;
+  }
+
+  .job-select :global(.multi-item) {
+    height: auto;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+
+  .job-select :global(.multi-item-text),
+  .option {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .job-select :global(.multi-item-clear),
+  .option small {
+    flex-shrink: 0;
   }
 
   .option {

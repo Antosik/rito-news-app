@@ -148,6 +148,68 @@ test('loads the map on demand and lets a marker filter jobs', async ({ page }) =
   );
 });
 
+test('keeps the long Shanghai craft filter within its field in map view', async ({ page }) => {
+  const craft = 'Software Engineering Group';
+  const shanghai = {
+    ...jobs[0],
+    office: {
+      id: '5044',
+      name: 'Shanghai, China',
+      more: '#office=5044',
+      url: 'https://www.riotgames.com/en/o/5044',
+    },
+    craft: { ...jobs[0].craft, name: craft },
+  };
+  await page.route(englishFeed, (route) =>
+    route.fulfill({ json: [shanghai], headers: { 'Access-Control-Allow-Origin': '*' } }),
+  );
+  await page.goto(`/jobs?${new URLSearchParams({ view: 'map', officeId: '5044', craft })}`);
+  const map = page.getByRole('group', { name: 'Office map' });
+  await expect(map.getByRole('button', { name: 'Shanghai, China · Jobs: 1' })).toBeVisible();
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+  });
+
+  for (const width of [1080, 1280, 320]) {
+    await test.step(`${width}px`, async () => {
+      await page.setViewportSize({ width, height: 800 });
+      const mobile = width === 320;
+      const filters = mobile
+        ? page.getByRole('dialog', { name: 'Filters' })
+        : page.locator('.job-filters');
+      if (mobile) {
+        await page.getByRole('button', { name: /^Filters\b/ }).click();
+      } else {
+        const content = (await page.locator('.job-content').boundingBox())!;
+        for (const panel of [filters, page.locator('.rail .promo')]) {
+          const box = (await panel.boundingBox())!;
+          expect.soft(box.x + box.width, 'Sidebar stays left of results').toBeLessThan(content.x);
+        }
+      }
+
+      const field = filters.locator('.svelte-select').filter({ hasText: craft });
+      const label = field.getByText(craft, { exact: true });
+      const clear = field.locator('.multi-item-clear');
+      await expect(label).toBeVisible();
+      await expect(clear).toBeVisible();
+      const clipped = await field
+        .locator('.value-container, .multi-item, .multi-item-text, .multi-item-clear')
+        .evaluateAll((nodes) =>
+          nodes
+            .filter(
+              (el) => el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1,
+            )
+            .map((el) => el.className),
+        );
+      expect(clipped, 'Selected value and clear control fit in the field').toEqual([]);
+      if (mobile) {
+        await clear.click();
+        await expect(filters.getByText(craft, { exact: true })).toBeHidden();
+      }
+    });
+  }
+});
+
 test('combines URL office and craft filters with product and search', async ({ page }) => {
   await page.goto('/jobs?locale=en-us&officeId=22781&officeId=884&craft=Engineering');
   await expect(page.getByRole('heading', { name: 'Results 2' })).toBeVisible();
