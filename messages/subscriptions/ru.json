@@ -28,7 +28,6 @@
   "feeds_format_atom": "Альтернативный формат XML для читалок",
   "feeds_format_jsonfeed": "Стандарт JSON Feed для совместимых читалок",
   "feeds_format_json": "Исходные данные для приложений и ботов",
-  "feeds_copy": "Копировать",
   "feeds_open": "Открыть",
   "feeds_prompt_server": "Выберите сервер, чтобы получить ссылку",
   "feeds_how_to_title": "Как подписаться?",

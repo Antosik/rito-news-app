@@ -28,7 +28,6 @@
   "feeds_format_atom": "An alternative XML format for feed readers",
   "feeds_format_jsonfeed": "JSON Feed for compatible readers",
   "feeds_format_json": "Raw data for apps and bots",
-  "feeds_copy": "Copy",
   "feeds_open": "Open",
   "feeds_prompt_server": "Choose a server to get a feed link",
   "feeds_how_to_title": "How do I subscribe?",

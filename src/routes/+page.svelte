@@ -1,7 +1,7 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
   import { page } from '$app/state';
-  import { onDestroy, untrack } from 'svelte';
+  import { onDestroy, tick, untrack } from 'svelte';
 
   import { fetchFeed } from '#lib/api/feeds.ts';
   import { feedUrl, getLocales } from '#lib/feeds/catalog.ts';
@@ -201,6 +201,17 @@
     reader.showPending();
   }
 
+  async function showMore(event: MouseEvent) {
+    const firstNew = limit;
+    limit += pageSize;
+
+    // Continue keyboard navigation at the first newly revealed story.
+    if (event.detail === 0) {
+      await tick();
+      document.querySelectorAll<HTMLAnchorElement>('#results [data-story-link]')[firstNew]?.focus();
+    }
+  }
+
   function openFilters() {
     draftSources = [...prefs.sources];
     dialog = { kind: 'filters' };
@@ -320,7 +331,7 @@
     <div class="reader-status">
       <span role="status">
         {#if hasUpdates}
-          <span class="reader-announcement">
+          <span class="visually-hidden">
             {m.reader_updates_available({}, { locale: prefs.ui })}
           </span>
         {:else if refreshing}
@@ -388,13 +399,7 @@
       {/each}
 
       {#if visible.length > limit}
-        <button
-          type="button"
-          class="btn more"
-          onclick={() => {
-            limit += pageSize;
-          }}
-        >
+        <button type="button" class="btn more" onclick={showMore}>
           {m.show_more({}, { locale: prefs.ui })}<Icon name="down" size={16} />
         </button>
       {:else if showEmpty}
@@ -569,6 +574,9 @@
   .reader-tools .link {
     font-size: 0.8125rem;
   }
+  .reader-tools .link:disabled {
+    opacity: 0.6;
+  }
   .reader-status {
     color: var(--muted);
     font-size: 0.875rem;
@@ -577,7 +585,7 @@
     display: block;
     padding-block: 4px 14px;
   }
-  .reader-status:has(.reader-announcement) span {
+  .reader-status:has(.visually-hidden) span {
     padding: 0;
   }
   #results:has(> .warning:first-child, > .empty:first-child) {
@@ -596,14 +604,5 @@
     .reader-tools .link {
       min-height: 44px;
     }
-  }
-
-  .reader-announcement {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
 </style>

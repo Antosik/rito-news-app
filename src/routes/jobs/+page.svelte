@@ -290,7 +290,7 @@
         </section>
       {/if}
     {/if}
-    <span class="job-announcement" role="status">{announcement}</span>
+    <span class="visually-hidden" role="status">{announcement}</span>
   </div>
 </div>
 
@@ -328,14 +328,5 @@
     margin: 0;
     padding: 0;
     list-style: none;
-  }
-
-  .job-announcement {
-    position: absolute;
-    clip-path: inset(50%);
-    overflow: hidden;
-    width: 1px;
-    height: 1px;
-    white-space: nowrap;
   }
 </style>

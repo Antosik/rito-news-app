@@ -358,8 +358,12 @@ test('copies JSON Feed while one preview is offline and retries only the failed 
   await expect(successful).toBeVisible();
   expect([...requests].sort()).toEqual([`${west}.json`, `${japan}.json`]);
 
-  await page.getByRole('button', { name: 'Copy · EU West · EUW', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Copied', exact: true })).toBeVisible();
+  const copy = page.getByRole('button', { name: 'Copy link · EU West · EUW', exact: true });
+  const status = page.locator('.address').filter({ has: copy }).getByRole('status');
+  await copy.press('Enter');
+  await expect(status).toHaveText('Link copied');
+  await expect(copy).toBeEnabled();
+  await expect(copy).toBeFocused();
   expect(await page.evaluate(() => sessionStorage.getItem('copied'))).toBe(`${west}.jsonfeed`);
   await failed.getByRole('button', { name: 'Retry', exact: true }).click();
   await expect(failed.getByRole('heading', { name: articles[0].title, exact: true })).toBeVisible();
@@ -382,7 +386,7 @@ test('opens a read-only copy dialog when the clipboard write fails', async ({ pa
   await page.goto('/feeds/lol/news?format=atom');
   await expect(addresses(page)).toHaveText(`${dataOrigin}/lol/en-us/news.atom`);
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  const copy = page.getByRole('button', { name: 'Copy', exact: true });
+  const copy = page.getByRole('button', { name: 'Copy link', exact: true });
   await copy.press('Enter');
   const dialog = page.getByRole('dialog', { name: 'Copy the selected URL', exact: true });
   await expect(dialog).toBeVisible();

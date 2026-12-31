@@ -166,8 +166,9 @@ test('paginates without refetching and only loads covers for cards', async ({ pa
   });
   await page.goto('/');
   await expect(page.getByRole('article')).toHaveCount(30);
-  await page.getByRole('button', { name: 'Show more' }).click();
+  await page.getByRole('button', { name: 'Show more' }).press('Enter');
   await expect(page.getByRole('article')).toHaveCount(31);
+  await expect(page.getByRole('article').nth(30).getByRole('link')).toBeFocused();
   expect(images).toEqual([]);
   await page.getByRole('button', { name: 'Cards' }).click();
   await expect.poll(() => images).toEqual([`${image}?w=768&fm=webp`, image]);

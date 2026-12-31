@@ -214,12 +214,7 @@
           {#if region}<b lang="en">{regionLabel}</b>{/if}
           <div class="address">
             <code>{url}</code>
-            <Copy
-              {url}
-              label={region
-                ? `${m.feeds_copy({}, options)} · ${regionLabel}`
-                : m.feeds_copy({}, options)}
-            />
+            <Copy {url} label={region ? `${m.copy({}, options)} · ${regionLabel}` : undefined} />
             <a
               class="link"
               href={url}

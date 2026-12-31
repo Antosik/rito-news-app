@@ -64,7 +64,7 @@
       {#if card}{@render time()}{/if}
     </div>
     <h3 dir="auto" lang={item.locale}>
-      <a href={item.url} rel="noopener noreferrer" target="_blank">{item.title}</a>
+      <a data-story-link href={item.url} rel="noopener noreferrer" target="_blank">{item.title}</a>
     </h3>
     {#if card && item.description}
       <p dir="auto" lang={item.locale}>{item.description}</p>
