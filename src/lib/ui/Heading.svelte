@@ -1,6 +1,8 @@
 <script lang="ts">
+  import { games } from '#lib/labels.ts';
   import * as m from '#lib/paraglide/messages.js';
   import { prefs } from '#lib/preferences.svelte.ts';
+  import { feedEntries, kindLabels, officialSource } from '#lib/subscriptions/catalog.ts';
 
   import Icon from './Icon.svelte';
   import Search from './Search.svelte';
@@ -61,3 +63,34 @@
     </button>
   </div>
 </div>
+
+<noscript>
+  <ul class="panel pad" role="list">
+    {#each feedEntries as { game, kind } (`${game}/${kind}`)}
+      {#if section === 'jobs' ? kind === 'jobs' : kind === 'news' || kind === 'esports'}
+        {const label = $derived(`${games[game]} · ${kindLabels[kind]({}, options)}`)}
+        <li>
+          <a class="link" href={officialSource(game, kind)}>{label}</a>
+          <a class="link" href={`/feeds/${game}/${kind}`} aria-label={`${label} · RSS`}>RSS</a>
+        </li>
+      {/if}
+    {/each}
+  </ul>
+</noscript>
+
+<style>
+  ul {
+    margin: 0;
+    list-style: none;
+  }
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.5rem;
+  }
+  li + li {
+    border-top: 1px solid var(--rule);
+  }
+</style>

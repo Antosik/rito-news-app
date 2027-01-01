@@ -38,13 +38,6 @@
     jsonfeed: m.feeds_format_jsonfeed,
     json: m.feeds_format_json,
   };
-  const metaDescriptions = {
-    news: m.feeds_meta_news,
-    esports: m.feeds_meta_esports,
-    status: m.feeds_meta_status,
-    jobs: m.feeds_meta_jobs,
-  };
-
   let mounted = $state(false);
 
   onMount(() => {
@@ -55,8 +48,6 @@
   const options = $derived({ locale: prefs.ui });
   const kindLabel = $derived(kindLabels[kind]({}, options));
   const gameLabel = $derived(games[game] ?? game);
-  const title = $derived(`${gameLabel} · ${kindLabel} · rito.news`);
-  const description = $derived(metaDescriptions[kind]({ game: gameLabel }, options));
   const status = $derived(kind === 'status');
   const jobs = $derived(kind === 'jobs');
 
@@ -116,10 +107,6 @@
 </script>
 
 <svelte:head>
-  <title>{title}</title>
-  <meta property="og:title" content={title} />
-  <meta name="description" content={description} />
-  <meta property="og:description" content={description} />
   {#each linkRegions as region (region)}
     {#each alternates as { key, mime } (key)}
       {const url = $derived(feedUrl(id, locale, region, key))}
@@ -230,6 +217,20 @@
 
       {#if valid && status && !selected.length}
         <p class="prompt">{m.feeds_prompt_server({}, options)}</p>
+        <noscript>
+          <ul>
+            {#each regions as region (region)}
+              {const rss = $derived(feedUrl(id, locale, region))}
+              {#if rss}
+                <li>
+                  <a class="link" href={rss}>
+                    {regionNames[region] ?? region} · {region.toUpperCase()} · RSS
+                  </a>
+                </li>
+              {/if}
+            {/each}
+          </ul>
+        </noscript>
       {/if}
 
       {#if links.length && format !== 'json'}

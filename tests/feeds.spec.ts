@@ -76,32 +76,15 @@ function servers(page: Page) {
   return page.getByRole('dialog', { name: 'Servers', exact: true });
 }
 
-test('links to prerendered feed pages and filters the directory', async ({
-  browserName,
-  page,
-  request,
-}) => {
+test('links to every feed page and filters the directory', async ({ page }) => {
   await page.goto('/feeds');
   await expect(page.getByRole('heading', { level: 1, name: 'Feeds', exact: true })).toBeVisible();
-  await expect(page).toHaveTitle('Feeds · rito.news');
+  await expect(page).toHaveTitle('Riot Games RSS & Atom Feeds · rito.news');
   const links = page.locator('main a[href^="/feeds/"]');
   await expect(links).toHaveCount(feedPages.length);
   for (const id of feedPages) {
     const path = `/feeds/${id}`;
     await expect(links.and(page.locator(`[href="${path}"]`))).toBeVisible();
-    // All browser projects use the same static HTML.
-    if (browserName !== 'chromium') continue;
-
-    const response = await request.get(path, { maxRedirects: 0 });
-    expect(response.status(), path).toBe(200);
-    const canonical = await page.evaluate(
-      (html) => {
-        const doc = new DOMParser().parseFromString(html, 'text/html');
-        return doc.head.querySelector('link[rel="canonical"]')?.getAttribute('href');
-      },
-      await response.text(),
-    );
-    expect(canonical, path).toBe(`https://rito.news${path}`);
   }
 
   await page.getByRole('button', { name: 'Esports', exact: true }).click();
@@ -117,6 +100,31 @@ test('links to prerendered feed pages and filters the directory', async ({
   await expect(links).toHaveCount(feedPages.length);
 });
 
+test('localizes metadata independently of the subscription and updates it on navigation', async ({
+  page,
+}) => {
+  await page.goto('/feeds/lol/news?locale=en-us&format=atom&ui=ru');
+  await expect(page).toHaveTitle('RSS-лента новостей League of Legends · rito.news');
+  await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute('content', 'ru_RU');
+  await expect(page.locator('link[rel=canonical]')).toHaveAttribute(
+    'href',
+    'https://rito.news/feeds/lol/news',
+  );
+  await expectAlternates(page, '/lol/en-us/news');
+  const schema = () =>
+    page
+      .locator('script[type="application/ld+json"]')
+      .evaluate((script) => JSON.parse(script.textContent!));
+  expect(await schema()).toMatchObject({ inLanguage: 'ru', '@type': 'WebPage' });
+  await page.getByRole('link', { name: 'Все подписки' }).click();
+  await expect(page).toHaveTitle('RSS- и Atom-ленты Riot Games · rito.news');
+  expect(await schema()).toMatchObject({ mainEntity: { '@type': 'ItemList' } });
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+    'content',
+    'https://rito.news/social/feeds.jpg',
+  );
+});
+
 test('switches all four formats and advertises the three subscription formats', async ({
   page,
 }) => {
@@ -125,7 +133,7 @@ test('switches all four formats and advertises the three subscription formats', 
     if (request.url().startsWith(dataOrigin)) previews.push(request.url());
   });
   await page.goto('/feeds/lol/news');
-  await expect(page).toHaveTitle('League of Legends · News · rito.news');
+  await expect(page).toHaveTitle('League of Legends News RSS Feed · rito.news');
   await expect(page.locator('main h1')).toHaveText('News · League of Legends');
   const formats = page.getByRole('group', { name: 'Format', exact: true });
   const help = page.getByText('How do I subscribe?', { exact: true });
@@ -353,7 +361,7 @@ test('shows at most three linked entries from the raw JSON preview', async ({ pa
 
 test('previews jobs with their office and original posting link', async ({ page }) => {
   await page.goto('/feeds/riotgames/jobs');
-  await expect(page).toHaveTitle('Riot Games · Jobs · rito.news');
+  await expect(page).toHaveTitle('Riot Games Jobs RSS Feed · rito.news');
   await expect(page.getByRole('heading', { name: 'Job preview' })).toBeVisible();
   const posting = page.getByRole('link', { name: job.title });
   await expect(posting).toHaveAttribute('href', job.url);

@@ -3,6 +3,7 @@
   import { page } from '$app/state';
   import { onMount } from 'svelte';
   import type { LayoutProps } from './$types';
+  import { pageMetadata } from '#lib/metadata.ts';
   import {
     initPreferences,
     parseLocale,
@@ -27,8 +28,7 @@
       ({ path }) => path === page.url.pathname || page.url.pathname.startsWith(`${path}/`),
     ),
   );
-  const title = $derived(`${current?.name ?? '404'} · rito.news`);
-  const description = $derived(m.about_intro({}, options));
+  const meta = $derived(pageMetadata(page.url.pathname, prefs.ui));
   const themes = $derived([
     { value: 'system', icon: 'system', name: m.theme_system({}, options) },
     { value: 'light', icon: 'sun', name: m.theme_light({}, options) },
@@ -87,14 +87,29 @@
   }}
 />
 <svelte:head>
-  {#if !page.url.pathname.startsWith('/feeds/')}
-    <title>{title}</title>
-    <meta property="og:title" content={title} />
-    <meta name="description" content={description} />
-    <meta property="og:description" content={description} />
+  {#if meta}
+    <title>{meta.title}</title>
+    <meta name="description" content={meta.description} />
+    <link rel="canonical" href={meta.url} />
+    <meta property="og:title" content={meta.title} />
+    <meta property="og:description" content={meta.description} />
+    <meta property="og:url" content={meta.url} />
+    <meta property="og:site_name" content="rito.news" />
+    <meta property="og:locale" content={prefs.ui === 'ru' ? 'ru_RU' : 'en_US'} />
+    <meta property="og:image" content={meta.image} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={meta.imageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={meta.image} />
+    <meta name="twitter:image:alt" content={meta.imageAlt} />
+    <!-- eslint-disable-next-line svelte/no-at-html-tags -- pageMetadata escapes the serialized data -->
+    {@html `<script type="application/ld+json">${meta.jsonLd}</script>`}
+  {:else}
+    <title>404 · rito.news</title>
+    <meta name="robots" content="noindex" />
   {/if}
-  <meta property="og:url" content={`https://rito.news${page.url.pathname}`} />
-  <link rel="canonical" href={`https://rito.news${page.url.pathname}`} />
   <meta name="theme-color" content={prefs.theme === 'dark' ? '#1d2027' : '#ffffff'} />
 </svelte:head>
 
@@ -144,7 +159,7 @@
 
 <Dialog title={tools[panel]} bind:open small={panel !== 'about'}>
   {#if panel === 'about'}
-    <p>{description}</p>
+    <p>{m.about_intro({}, options)}</p>
     <p>{m.about_legal({}, options)}</p>
     <a
       class="link"

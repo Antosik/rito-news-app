@@ -1802,3 +1802,23 @@ dialog::backdrop {
     outline-offset: -2px;
   }
 }
+
+@media (scripting: none) {
+  .brand {
+    min-height: 48px;
+  }
+  noscript a {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .tools,
+  #footer button,
+  .heading :is(.switch, .btn, .searchline, .search),
+  .layout,
+  #main > .tabs,
+  .feed-settings .control,
+  .builder:has(.prompt) :is(.tabs, .help),
+  .address button {
+    display: none !important;
+  }
+}
