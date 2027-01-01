@@ -1,0 +1,13 @@
+{
+  "baseLocale": "en",
+  "locales": ["en", "ru"],
+  "modules": ["./node_modules/@inlang/plugin-message-format/dist/index.js"],
+  "plugin.inlang.messageFormat": {
+    "pathPattern": [
+      "./messages/common/{locale}.json",
+      "./messages/reader/{locale}.json",
+      "./messages/subscriptions/{locale}.json",
+      "./messages/careers/{locale}.json"
+    ]
+  }
+}

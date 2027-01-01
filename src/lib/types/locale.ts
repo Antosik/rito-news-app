@@ -24,7 +24,6 @@ export const Locale = {
   Hungarian: 'hu-hu',
   Czech_CzechRepublic: 'cs-cz',
   English_Australia: 'en-au',
-  // Spanish_Argentina = "es-ar",
   Vietnamese_Vietnam: 'vi-vn',
   Indonesian: 'id-id',
   Arabic_UnitedArabEmirates: 'ar-ae',

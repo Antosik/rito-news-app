@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://rito.news/sitemap.xml

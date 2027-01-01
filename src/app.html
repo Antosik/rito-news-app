@@ -1,25 +1,25 @@
 <!doctype html>
-<html lang="en-us">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        const theme = localStorage.getItem('theme');
+        if (theme === 'dark' || theme === 'light') document.documentElement.dataset.theme = theme;
+      } catch {}
+    </script>
 
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="application-name" content="rito-news" />
     <meta name="apple-mobile-web-app-title" content="rito-news" />
-    <meta name="theme-color" content="#fff" />
-    <meta name="msapplication-navbutton-color" content="#fff" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="white" />
-    <meta name="msapplication-starturl" content="/" />
     <meta property="og:type" content="website" />
 
-    <link rel="preconnect" href="https://images.contentstack.io" />
-    <link rel="preconnect" href="https://rito-news.iamantosik.me" />
-
-    <title>rito-news</title>
+    <link rel="preconnect" href="https://data.rito.news" crossorigin />
+    <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
 
     <link rel="icon" href="%sveltekit.assets%/favicon.png" />
 

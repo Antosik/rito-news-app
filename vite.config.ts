@@ -1,8 +1,17 @@
+import { paraglideVitePlugin } from '@inlang/paraglide-js';
+import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
-import precompileIntl from 'svelte-intl-precompile/sveltekit-plugin';
-import { defineConfig } from 'vite';
-import { isoImport } from 'vite-plugin-iso-import';
+import { defineConfig } from 'vitest/config';
+import { siteOrigin } from './src/lib/site.ts';
 
 export default defineConfig({
-  plugins: [isoImport(), sveltekit(), precompileIntl('locales')],
+  plugins: [
+    sveltekit({ adapter: adapter(), paths: { origin: siteOrigin } }),
+    paraglideVitePlugin({
+      project: './project.inlang',
+      outdir: './src/lib/paraglide',
+      emitTsDeclarations: true,
+    }),
+  ],
+  test: { include: ['src/**/*.test.ts'] },
 });

@@ -13,11 +13,12 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Use Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v6
         with:
+          node-version-file: .nvmrc
           cache: npm
 
       - name: Install dependencies
@@ -26,5 +27,14 @@ jobs:
       - name: Lint code
         run: npm run lint
 
+      - name: Test data handling and filters
+        run: npm test
+
       - name: Build code
         run: npm run build
+
+      - name: Install browsers
+        run: npx playwright install --with-deps chromium firefox webkit
+
+      - name: Test the static site
+        run: npm run test:e2e
